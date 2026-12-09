@@ -26,6 +26,14 @@ EOT
       regex_string = string
     })))
   }))
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.wafv2_regex_pattern_sets : (
+        v.regular_expression == null || alltrue([for item in v.regular_expression : ((length(item.regex_string) >= 1 && length(item.regex_string) <= 200))])
+      )
+    ])
+    error_message = "all of: must be between 1 and 200 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
